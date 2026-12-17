@@ -74,3 +74,50 @@ if (contactForm) {
       });
   });
 }
+
+// Scroll progress bar (same behaviour as ibithun.com): each of the seven sections gets an
+// equal share of the bar, so it reads (M-1)/N at the start of section M and fills to M/N
+// across it. That way the bar doubles as a "section M of N" indicator.
+(function () {
+  const fill = document.getElementById('scroll-progress-fill');
+  if (!fill) return;
+  let tops = [];
+  const measure = () => {
+    tops = sections
+      .map(id => document.getElementById(id))
+      .filter(Boolean)
+      .map(el => el.getBoundingClientRect().top + window.scrollY)
+      .sort((a, b) => a - b);
+  };
+  let pending = false;
+  const update = () => {
+    pending = false;
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    let ratio;
+    if (tops.length <= 1) {
+      ratio = max > 0 ? y / max : 0;
+    } else {
+      let idx = 0;
+      for (let i = 0; i < tops.length; i++) { if (tops[i] <= y + 1) idx = i; else break; }
+      const start = tops[idx];
+      const end = idx + 1 < tops.length ? tops[idx + 1] : max;
+      const within = Math.min(1, Math.max(0, (y - start) / Math.max(1, end - start)));
+      ratio = (idx + within) / tops.length;
+    }
+    if (y >= max - 1) ratio = 1;
+    fill.style.transform = 'scaleX(' + Math.min(1, Math.max(0, ratio)) + ')';
+  };
+  const onScroll = () => { if (!pending) { pending = true; requestAnimationFrame(update); } };
+  measure();
+  update();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => { measure(); onScroll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); onScroll(); });
+  // Language switches and images change section heights; re-measure once things settle.
+  let settle = 0;
+  new ResizeObserver(() => {
+    clearTimeout(settle);
+    settle = setTimeout(() => { measure(); onScroll(); }, 120);
+  }).observe(document.body);
+})();

@@ -955,6 +955,27 @@ body::before {
 
 .copyright .page-views { margin-top: 1rem; }
 
+/* SCROLL PROGRESS: 3px bar along the very top, above the topbar (filled by js/main.js) */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 100;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.10);
+}
+.scroll-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.7), 0 0 2px rgba(0, 229, 255, 0.9);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 120ms linear;
+  will-change: transform;
+}
+
 /* TOPBAR */
 .topbar {
   position: fixed;
